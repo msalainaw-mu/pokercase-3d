@@ -3,15 +3,15 @@
 *{box-sizing:border-box}body{margin:0;background:#11241f;color:#faf6ec;font:15px system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:12px 3vw;border-bottom:1px solid #ffffff24}strong{letter-spacing:.17em;font:21px Georgia;letter-spacing:.17em}button,a{border:none;background:#ffffff12;color:inherit;padding:10px 16px;border-radius:24px;font:inherit;cursor:pointer;text-decoration:none}button:hover,a:hover{background:#ffffff30}button[aria-pressed=true]{background:#ecd5ab;color:#13261e}main,iframe{flex:1;min-height:0;width:100%;border:none}main{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:14px 0}main[hidden]{display:none}#photo{min-height:0;flex:1;width:100%;display:block;background:none;padding:0;cursor:zoom-in}img{height:100%;width:100%;object-fit:contain}footer{width:min(96vw,820px);justify-content:center;flex-wrap:wrap}footer button{padding:7px 13px;font-size:14px}#caption{color:#e6ceaa;font-size:14px;text-align:center}#caption a{margin-left:12px;padding:4px 9px} @media(max-width:660px){strong{font-size:14px;letter-spacing:.08em}button{font-size:13px;padding:8px 10px}nav{gap:4px}footer{display:grid;grid-template-columns:repeat(3,1fr)}footer button{padding:9px 3px;font-size:13px}#caption{font-size:12px}main{gap:16px}}
 </style>
 <header><strong>POKERCASE</strong><nav><button id="still" aria-pressed="true">渲染圖</button><button id="live" aria-pressed="false">互動 3D</button></nav></header>
-<main id="gallery"><a id="photo" href="renders/01-Front.png" target="_blank" rel="noopener"><img id="pic" src="renders/01-Front.png" alt="正面・淡香檳金背板"></a><div id="caption"><span id="label">正面 · 淡香檳金背板</span><a id="full" href="renders/01-Front.png" target="_blank" rel="noopener">查看原圖 ↗</a></div><footer id="views"></footer></main>
+<main id="gallery"><a id="photo" href="renders/01-Front.png?rev=12" target="_blank" rel="noopener"><img id="pic" src="renders/01-Front.png?rev=12" alt="正面・淡香檳金背板"></a><div id="caption"><span id="label">正面 · 淡香檳金背板</span><a id="full" href="renders/01-Front.png?rev=12" target="_blank" rel="noopener">查看原圖 ↗</a></div><footer id="views"></footer></main>
 <iframe hidden id="viewer" title="互動展示櫃"></iframe>
 <script>
 const el=id=>document.getElementById(id), files=['01-Front','02-Left','03-Right','04-Open','05-Logo','06-Lighting'], names=['正面','左側 45°','右側 45°','全開門','標誌特寫','櫃內照明']
 let current=0
 function select(i){
- current=i;const path='renders/'+files[i]+'.png'
+ current=i;const path='renders/'+files[i]+'.png?rev=12'
  el('photo').href=el('full').href=el('pic').src=path
- el('pic').alt=el('label').textContent=names[i]+(i===0?' · 淡香檳金背板':i===4?' · 墨綠絲絨':' · 背板修色前')
+ el('pic').alt=el('label').textContent=names[i]+(i===0?' · 淡香檳金背板':i===4?' · 方案 A／原版 120%':' · 淡香檳金背板')
  Array.from(el('views').children).forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
 }
 names.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);el('views').append(b)})
@@ -19,7 +19,7 @@ select(0)
 function mode(live){
  el('gallery').hidden=live;el('viewer').hidden=!live
  el('live').setAttribute('aria-pressed',live);el('still').setAttribute('aria-pressed',!live)
- if(live&&!el('viewer').hasAttribute('src'))el('viewer').src='model.html'
+ if(live&&!el('viewer').hasAttribute('src'))el('viewer').src='model.html?rev=12'
 }
 el('live').onclick=()=>mode(true);el('still').onclick=()=>mode(false)
 document.onkeydown=e=>{if(!el('gallery').hidden&&['ArrowLeft','ArrowRight'].includes(e.key))select((current+(e.key==='ArrowLeft'?5:1))%6)}
