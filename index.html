@@ -4,9 +4,26 @@
 .brand{display:flex;align-items:center;gap:14px;white-space:nowrap}.brand img{height:22px;width:auto}
 @media(max-width:660px){.brand{gap:8px}.brand img{height:15px}}
 @media(max-width:340px){header{flex-direction:column;padding:8px}}
+
+@media(max-width:530px){header{flex-direction:column;gap:12px}nav button{padding:10px 14px}}
+#film{overflow:auto;text-align:center;padding:18px 4vw 40px}
+#film video{width:min(100%,1040px);max-height:64dvh;aspect-ratio:16/9;background:#000;display:block;margin:0 auto 18px;border-radius:10px}
+#film p{line-height:1.7;font-size:14px;color:#dfdcd0;margin:10px auto;max-width:540px}
+#film .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#film .actions>*{padding:12px 18px;font-size:15px}
+#film button,#film button[hidden]+a{background:#ecd5ab;color:#13261e}
+#film button:disabled{opacity:.7}
+#film #message{color:#ecd5ab}
 </style>
-<header><div class="brand"><img src="tkci.svg" alt="TKCI 澳門泰佳文化產業有限公司"><strong>POKERCASE</strong></div><nav><button id="still" aria-pressed="true">渲染圖</button><button id="live" aria-pressed="false">互動 3D</button></nav></header>
+<header><div class="brand"><img src="tkci.svg" alt="TKCI 澳門泰佳文化產業有限公司"><strong>POKERCASE</strong></div><nav><button id="still" aria-pressed="true">渲染圖</button><button id="live" aria-pressed="false">互動 3D</button><button id="watch" aria-pressed="false">施工影片</button></nav></header>
 <main id="gallery"><a id="photo" href="renders/01-Front.png?rev=12" target="_blank" rel="noopener"><img id="pic" src="renders/01-Front.png?rev=12" alt="正面・淡香檳金背板"></a><div id="caption"><span id="label">正面 · 淡香檳金背板</span><a id="full" href="renders/01-Front.png?rev=12" target="_blank" rel="noopener">查看原圖 ↗</a></div><footer id="views"></footer></main>
+<section id="film" hidden>
+<video id="player" controls playsinline preload="none" aria-label="PokerCase 施工影片" poster="renders/01-Front.png?rev=12"></video>
+<p>施工影片 · 04:28 · 720p · MP4 · 16 MB</p>
+<div class="actions"><button id="share" hidden>儲存到相簿</button><a id="download" href="PokerCase-v3-720p.mp4" download="PokerCase-v3-720p.mp4">下載影片</a></div>
+<p id="message" role="status"></p>
+<p id="tips">iPhone 下載後，請在「檔案」打開影片，點「分享」→「儲存影片」。Android 可在「下載」資料夾或相簿查看。</p>
+</section>
 <iframe hidden id="viewer" title="互動展示櫃"></iframe>
 <script>
 const el=id=>document.getElementById(id), files=['01-Front','02-Left','03-Right','04-Open','05-Logo','06-Lighting'], names=['正面','左側 45°','右側 45°','全開門','標誌特寫','櫃內照明']
@@ -19,11 +36,38 @@ function select(i){
 }
 names.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);el('views').append(b)})
 select(0)
-function mode(live){
- el('gallery').hidden=live;el('viewer').hidden=!live
- el('live').setAttribute('aria-pressed',live);el('still').setAttribute('aria-pressed',!live)
+const player=el('player'), share=el('share'), msg=el('message'), link=el('download')
+let file
+const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+const hint=apple?'點「儲存到相簿」，再在分享選單選「儲存影片」。':'點「分享影片」，選擇可儲存影片的應用程式。'
+async function prepare(){
+ if(file||!navigator.share||!navigator.canShare||share.dataset.busy)return
+ try{
+ if(!navigator.canShare({files:[new File(['x'],link.download,{type:'video/mp4'})]}))return
+ share.dataset.busy='1';share.hidden=false;share.disabled=true;share.textContent='準備影片中…'
+ const r=await fetch(link.href)
+ if(!r.ok)throw Error()
+ const blob=await r.blob()
+ if(blob.size!==16098796)throw Error()
+ const candidate=new File([blob],link.download,{type:'video/mp4'})
+ if(!navigator.canShare({files:[candidate]}))throw Error()
+ file=candidate;share.textContent=apple?'儲存到相簿':'分享影片';share.disabled=false;msg.textContent=hint
+ }catch{share.hidden=true;delete share.dataset.busy;msg.textContent='請使用「下載影片」儲存檔案。'}
+}
+share.onclick=async()=>{
+ if(!file)return
+ try{await navigator.share({files:[file]});msg.textContent=hint}
+ catch(e){msg.textContent=e.name==='AbortError'?hint:'如無法分享，請先下載影片，再從檔案中儲存。'}
+}
+function mode(live,film=false){
+ el('film').hidden=!film;el('watch').setAttribute('aria-pressed',film)
+ if(film){if(!player.hasAttribute('src'))player.src=link.href;prepare()}else player.pause()
+
+ el('gallery').hidden=live||film;el('viewer').hidden=!live
+ el('live').setAttribute('aria-pressed',live);el('still').setAttribute('aria-pressed',!live&&!film)
  if(live&&!el('viewer').hasAttribute('src'))el('viewer').src='model.html?rev=13'
 }
+el('watch').onclick=()=>mode(false,true)
 el('live').onclick=()=>mode(true);el('still').onclick=()=>mode(false)
 document.onkeydown=e=>{if(!el('gallery').hidden&&['ArrowLeft','ArrowRight'].includes(e.key))select((current+(e.key==='ArrowLeft'?5:1))%6)}
 </script></html>
