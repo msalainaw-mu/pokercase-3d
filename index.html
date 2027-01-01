@@ -19,7 +19,7 @@ select(0)
 function mode(live){
  el('gallery').hidden=live;el('viewer').hidden=!live
  el('live').setAttribute('aria-pressed',live);el('still').setAttribute('aria-pressed',!live)
- if(live&&!el('viewer').hasAttribute('src'))el('viewer').src='model.html?rev=12'
+ if(live&&!el('viewer').hasAttribute('src'))el('viewer').src='model.html?rev=13'
 }
 el('live').onclick=()=>mode(true);el('still').onclick=()=>mode(false)
 document.onkeydown=e=>{if(!el('gallery').hidden&&['ArrowLeft','ArrowRight'].includes(e.key))select((current+(e.key==='ArrowLeft'?5:1))%6)}
